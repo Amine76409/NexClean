@@ -36,3 +36,11 @@ export const viderCorbeille = () => powershell<null>("Clear-RecycleBin -Force -E
 
 export const gestionnaire = () => { spawn(path.join(racine, "System32", "Taskmgr.exe"), ["/0", "/startup"], { detached: true, stdio: "ignore" }).on("error", () => {}).unref(); };
 export const ouvrirCorbeille = () => { spawn(path.join(racine, "explorer.exe"), ["shell:RecycleBinFolder"], { detached: true, stdio: "ignore" }).on("error", () => {}).unref(); };
+
+export type Signature = { chemin: string; etat: string; editeur: string };
+// authenticode demande a Windows qui a signe chaque programme
+export async function authenticode(chemins: string[]): Promise<Signature[]> {
+  if (!surWindows || !chemins.length) return [];
+  return liste(await powershell<Signature | Signature[]>(
+    `ConvertTo-Json -Compress -InputObject @(foreach($c in $v.chemins){try{$s=Get-AuthenticodeSignature -LiteralPath $c;$n='';if($s.SignerCertificate){$n=$s.SignerCertificate.GetNameInfo('SimpleName',$false)};@{chemin=$c;etat=[string]$s.Status;editeur=$n}}catch{@{chemin=$c;etat='Inconnu';editeur=''}}})`, { chemins }, 120_000));
+}
