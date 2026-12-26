@@ -57,7 +57,7 @@ export function Mosaique({ noeud, choisi, choisir, entrer }: { noeud: Noeud; cho
         g.fillStyle = b.n.reste ? "#26364d" : couleur(b.n.ext); g.fillRect(x, y, w - 1, h - 1);
         if (!b.n.reste && w > 6 && h > 6) { const f = g.createLinearGradient(x, y, x, y + h); f.addColorStop(0, "#ffffff26"); f.addColorStop(1, "#00000038"); g.fillStyle = f; g.fillRect(x, y, w - 1, h - 1); }
       }
-      const ecrire = (t: string, px: number, py: number, police: string, teinte: string, max: number) => { g.font = police; g.fillStyle = teinte; let z = t; if (g.measureText(z).width > max) { while (z.length > 1 && g.measureText(z + "…").width > max) z = z.slice(0, -1); z += "…"; } if (z.length > 2) g.fillText(z, px, py); };
+      const ecrire = (t: string, px: number, py: number, police: string, teinte: string, max: number) => { g.font = police; g.fillStyle = teinte; let z = t; if (g.measureText(z).width > max) { while (z.length > 1 && g.measureText(z + "…").width > max) z = z.slice(0, -1); z += "…"; } if (z === t || z.length > 3) g.fillText(z, px, py); };
       if (b.titre) ecrire(b.n.nom, x + 7, y + 10.5, '560 11.5px "Geist Variable"', "#b9c6d8", w - 14);
       else if (!dossier && w > 58 && h > 34) { ecrire(b.n.nom, x + 8, y + 14, '580 12px "Geist Variable"', "#fff", w - 16); ecrire(taille(b.n.taille), x + 8, y + 29, '12px "Geist Variable"', "#ffffffc4", w - 16); }
     }

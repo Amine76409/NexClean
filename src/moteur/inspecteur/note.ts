@@ -22,7 +22,7 @@ function document(m: Mesures): Critere[] | null {
   const r: Critere[] = [], voulu = total < 350 ? 1 : Math.ceil(total / 400);
   r.push(m.titres.length >= voulu ? c("Titres", 25, 1, `${s(m.titres.length, "titre")} pour ${total} mots : on s'y retrouve.`) : c("Titres", 25, m.titres.length / voulu, m.titres.length ? `Seulement ${s(m.titres.length, "titre")} pour ${total} mots.` : `Aucun vrai titre pour ${total} mots.`, "Ajoute un titre à chaque grande idée. Dans Word, utilise les styles Titre 1 et Titre 2 plutôt que du gras."));
   const longs = m.paragraphes.filter((p) => mots(p) > 130).length;
-  r.push(c("Paragraphes", 20, 1 - (longs / Math.max(1, m.paragraphes.length)) * 3, longs ? `${s(longs, "paragraphe")} de plus de 130 mots.` : "Des paragraphes faciles à lire.", longs ? "Coupe-les en deux, ou transforme les énumérations en liste." : undefined));
+  r.push(c("Paragraphes", 20, longs === 1 ? 0.6 : 1 - (longs / Math.max(1, m.paragraphes.length)) * 2, longs ? `${s(longs, "paragraphe")} de plus de 130 mots.` : "Des paragraphes faciles à lire.", longs ? "Coupe-les en deux, ou transforme les énumérations en liste." : undefined));
   const phrases = m.paragraphes.join(" ").split(/[.!?]+\s/).filter((p) => mots(p) > 2), moy = phrases.length ? Math.round(phrases.reduce((n, p) => n + mots(p), 0) / phrases.length) : 0;
   r.push(c("Longueur des phrases", 15, moy <= 20 ? 1 : 1 - (moy - 20) / 20, `${moy} mots par phrase en moyenne.`, moy > 20 ? "Vise moins de 20 mots par phrase." : undefined));
   const corps = [...m.tailles].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0;

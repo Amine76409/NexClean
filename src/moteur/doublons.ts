@@ -37,12 +37,12 @@ export const analyserDoublons = (s: Services, racines: string[]): Promise<Analys
   const tous: F[] = [], liens = new Set<string>();
   let enLigne = 0, examines = 0;
   for (const racine of uniques) {
-    await parcourir(racine, ({ chemin, stats }) => {
+    await parcourir(racine, ({ chemin, stats, lien }) => {
       examines++;
       t.dire(chemin, 0, 0);
       if (stats.size < reg.tailleDoublons * 1024) return;
       if (enLigneSeulement(stats)) { enLigne++; return; }
-      if (stats.nlink > 1) { const k = `${stats.dev}:${stats.ino}`; if (liens.has(k)) return; liens.add(k); } // meme fichier sous deux noms : rien a gagner
+      if (lien) { if (liens.has(lien)) return; liens.add(lien); } // meme fichier sous deux noms : rien a gagner
       tous.push({ id: 0, chemin, racine, taille: stats.size, modifie: stats.mtimeMs, cree: stats.birthtimeMs || stats.mtimeMs });
     }, { tache: t, exclure: (c, nom) => exclus.has(nom.toLowerCase()) || protege(c) || /[\\/]AppData$/i.test(c) });
   }

@@ -19,8 +19,8 @@ export const analyserDisque = (racine: string): Promise<AnalyseDisque> => avecTa
   const ext = new Map<string, { taille: number; nombre: number }>();
   const plusGros: GrosFichier[] = [], liens = new Set<string>();
   let total = 0, compte = 0;
-  const c = await parcourir(racine, ({ nom, chemin, stats }, dossier) => {
-    if (stats.nlink > 1) { const k = `${stats.dev}:${stats.ino}`; if (liens.has(k)) return; liens.add(k); } // un seul fichier, plusieurs noms
+  const c = await parcourir(racine, ({ nom, chemin, stats, lien }, dossier) => {
+    if (lien) { if (liens.has(lien)) return; liens.add(lien); } // un seul fichier, plusieurs noms
     const d = dossiers.get(dossier)!, e = extension(nom);
     if (stats.size >= GROS) {
       const f = { id: ++n, nom, taille: stats.size, modifie: stats.mtimeMs };
@@ -37,7 +37,7 @@ export const analyserDisque = (racine: string): Promise<AnalyseDisque> => avecTa
   for (const d of [...dossiers.values()].reverse().sort((a, b) => b.chemin.length - a.chemin.length)) if (d.parent) { d.parent.taille += d.taille; d.parent.fichiers += d.fichiers; }
   const analyse = memoire.ajouter({ racine: r, ids });
   return {
-    analyse, racine, taille: r.taille, fichiers: r.fichiers, dossiers: c.dossiers, refuses: c.refuses, duree: Date.now() - t.debut, arbre: elaguer(r, r.taille / 700),
+    analyse, racine, taille: r.taille, fichiers: r.fichiers, dossiers: c.dossiers, refuses: c.refuses, duree: Date.now() - t.debut, arbre: elaguer(r, r.taille / 2500),
     extensions: [...ext].map(([e, x]) => ({ ext: e || "sans extension", ...x })).sort((a, b) => b.taille - a.taille).slice(0, 40), gros: plusGros.sort((a, b) => b.taille - a.taille).slice(0, 200),
   };
 });
@@ -48,14 +48,14 @@ function elaguer(d: Dossier, seuil: number, profondeur = 0): Noeud {
   let reste = d.petits, nReste = d.nPetits;
   for (const e of d.enfants) if (e.taille >= seuil) enfants.push(profondeur < 7 ? elaguer(e, seuil, profondeur + 1) : { id: e.id, nom: e.nom, taille: e.taille, fichiers: e.fichiers, dossier: true, ext: "" }); else { reste += e.taille; nReste += e.fichiers; }
   for (const f of d.gros) if (f.taille >= seuil) enfants.push({ id: f.id, nom: f.nom, taille: f.taille, fichiers: 1, dossier: false, ext: extension(f.nom) }); else { reste += f.taille; nReste++; }
-  if (reste > 0) enfants.push({ id: -d.id, nom: `${nReste} petits fichiers`, taille: reste, fichiers: nReste, dossier: false, ext: "", reste: true });
+  if (reste > 0) enfants.push({ id: -d.id, nom: nReste > 1 ? `${nReste} autres fichiers` : "1 autre fichier", taille: reste, fichiers: nReste, dossier: false, ext: "", reste: true });
   return { id: d.id, nom: d.nom, taille: d.taille, fichiers: d.fichiers, dossier: true, ext: "", enfants: enfants.sort((a, b) => b.taille - a.taille) };
 }
 
 export function ouvrirDossier(analyse: string, id: number): Noeud {
   const d = memoire.lire(analyse).ids.get(id);
   if (!d || "fichier" in d) throw new Error("Dossier introuvable");
-  return elaguer(d, d.taille / 700);
+  return elaguer(d, d.taille / 2500);
 }
 
 export function cheminDuNoeud(analyse: string, id: number): string {

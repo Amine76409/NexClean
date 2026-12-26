@@ -23,7 +23,7 @@ export function Doublons() {
       <Tete titre="Doublons">Deux fichiers sont des doublons seulement si tout leur contenu est identique. Le nom et la date ne comptent pas.</Tete>
       <Carte titre="Où chercher" classe="" droite={<Bouton genre="fort" Icone={Copy} disabled={occupe || !racines.length} onClick={analyser}>Chercher les doublons</Bouton>}><ChoixDossiers choisis={racines} changer={changer} /></Carte>
       <div style={{ height: 14 }} />
-      {b && <Bilan b={b} verbe="mis à la corbeille" fermer={() => finir(null)} />}
+      {b && <Bilan b={b} verbe={["mis à la corbeille", "mis à la corbeille"]} fermer={() => finir(null)} />}
       {occupe && <Avance tache="doublons" texte={a && jeter.size ? "Vérification puis mise à la corbeille" : "Recherche des doublons"} />}
       {a && !occupe && (a.groupes.length ? <>
         <Carte titre={`${s(a.groupes.length, "groupe")}, ${taille(a.gaspille)} en trop`} corps={false} droite={<><Bouton genre="petit" onClick={() => choisir(new Set(a.groupes.flatMap((g) => g.copies.filter((c) => !c.garder).map((c) => c.id))))}>Cocher les copies en trop</Bouton><Bouton genre="petit nu" onClick={() => choisir(new Set())}>Tout décocher</Bouton></>}>

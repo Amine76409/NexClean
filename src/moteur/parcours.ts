@@ -5,7 +5,8 @@ import { lstat, readdir, realpath } from "node:fs/promises";
 import path from "node:path";
 import type { Tache } from "./taches.ts";
 
-export type Trouve = { chemin: string; nom: string; stats: Stats };
+// lien : present si le fichier a plusieurs noms (lien physique), pour ne le compter qu'une fois
+export type Trouve = { chemin: string; nom: string; stats: Stats; lien?: string };
 type Options = { tache?: Tache; exclure?: (chemin: string, nom: string) => boolean; profondeur?: number; dossier?: (chemin: string, parent: string) => void };
 export type Compte = { fichiers: number; dossiers: number; refuses: number };
 
@@ -32,7 +33,13 @@ export async function parcourir(racine: string, f: (t: Trouve, dossier: string) 
       }
       await Promise.all(fichiers.map(async (nom) => {
         const chemin = path.join(d, nom);
-        try { const stats = await lstat(chemin); compte.fichiers++; f({ chemin, nom, stats }, d); } catch { compte.refuses++; }
+        try {
+          const stats = await lstat(chemin);
+          let lien: string | undefined;
+          // Les numeros de fichiers NTFS sont trop grands pour un nombre normal : on les lit en BigInt
+          if (stats.nlink > 1) { const b = await lstat(chemin, { bigint: true }); lien = `${b.dev}:${b.ino}`; }
+          compte.fichiers++; f({ chemin, nom, stats, lien }, d);
+        } catch { compte.refuses++; }
       }));
     };
     suite();

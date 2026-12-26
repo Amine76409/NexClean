@@ -26,10 +26,10 @@ export function Avance({ tache, texte }: { tache: string; texte: string }) {
     </div>
   );
 }
-export function Bilan({ b, verbe, fermer }: { b: TBilan; verbe: string; fermer: () => void }) {
+export function Bilan({ b, verbe, fermer }: { b: TBilan; verbe: [string, string]; fermer: () => void }) {
   return (
     <div className="carte bilan" role="status"><CheckCircle2 aria-hidden />
-      <div><b>{b.nombre ? `${s(b.nombre, "fichier")} ${verbe}, ${taille(b.taille)}` : "Rien n'a été changé"}</b>
+      <div><b>{b.nombre ? `${s(b.nombre, "fichier")} ${verbe[b.nombre > 1 ? 1 : 0]}, ${taille(b.taille)}` : "Rien n'a été changé"}</b>
         {b.ignores.length > 0 && <details><summary>{s(b.ignores.length, "fichier laissé", "fichiers laissés")} en place</summary><div className="ignores">{b.ignores.slice(0, 300).map((x, i) => <div key={i}><span className="mono casse">{x.chemin}</span> <span className="gris">{x.raison}</span></div>)}</div></details>}</div>
       <Bouton genre="petit nu" onClick={fermer}>Fermer</Bouton></div>
   );

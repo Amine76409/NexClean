@@ -9,13 +9,13 @@ export function Rangement() {
   const dossiers = new Map<string, Plan["deplacements"]>();
   for (const d of p?.deplacements ?? []) dossiers.set(d.dossier, [...(dossiers.get(d.dossier) ?? []), d]);
   const ids = p?.deplacements.filter((d) => !non.has(d.dossier)).map((d) => d.id) ?? [];
-  const annuler = () => void lancer(async () => { const o = (await appeler("historique.lister")).find((x) => x.annulable && !x.annulee); if (!o) throw new Error("Rien à annuler"); const r = await appeler("historique.annuler", { id: o.id }); finir(null); dire(`${s(r.nombre, "fichier remis", "fichiers remis")} à sa place`.replace("fichiers remis à sa", "fichiers remis à leur")); });
+  const annuler = () => void lancer(async () => { const o = (await appeler("historique.lister")).find((x) => x.annulable && !x.annulee); if (!o) throw new Error("Rien à annuler"); const r = await appeler("historique.annuler", { id: o.id }); finir(null); dire(`${s(r.nombre, "fichier remis", "fichiers remis")} en place`); });
   return (
     <div>
       <Tete titre="Rangement">Seuls les fichiers posés directement dans le dossier sont rangés. Les sous-dossiers, les raccourcis et les téléchargements en cours ne bougent pas.</Tete>
       <Carte titre="Quel dossier ranger ?" droite={<Onglets choix={{ type: "Par type", date: "Par mois", "type-date": "Type puis année" }} actif={methode} changer={(m) => { changer(m); prevoir(racine, m); }} />}><ChoixDossiers seul choisis={racine ? [racine] : []} changer={([r]) => { choisir(r!); prevoir(r!, methode); }} /></Carte>
       <div style={{ height: 14 }} />
-      {b && <><Bilan b={b} verbe="rangés" fermer={() => finir(null)} />{b.nombre > 0 && <Bouton Icone={Undo2} disabled={occupe} onClick={annuler}>Annuler ce rangement</Bouton>}</>}
+      {b && <><Bilan b={b} verbe={["rangé", "rangés"]} fermer={() => finir(null)} />{b.nombre > 0 && <Bouton Icone={Undo2} disabled={occupe} onClick={annuler}>Annuler ce rangement</Bouton>}</>}
       {occupe && <Avance tache="rangement" texte="Rangement" />}
       {!racine && <Carte><Vide Icone={FolderTree} titre="Choisis un dossier">Téléchargements est souvent un bon début. NexClean te montre d'abord le résultat.</Vide></Carte>}
       {p && !occupe && !b && (p.deplacements.length ? <>

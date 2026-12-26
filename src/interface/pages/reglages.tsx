@@ -10,7 +10,7 @@ export function Reglages() {
   useEffect(() => { void appeler("reglages.lire").then(mettre); void lireIA(); }, []);
   if (!r || !ia) return null;
   const garder = (n: R) => void lancer(async () => { try { mettre(await appeler("reglages.garder", n)); dire("Enregistré"); } catch (e) { mettre(await appeler("reglages.lire")); throw e; } });
-  const nombre = (k: "ageTemporaires" | "ageTelechargements" | "tailleDoublons", unite: string) => <><input key={r[k]} type="number" aria-label={k} style={{ width: 96 }} defaultValue={r[k]} onBlur={(e) => { const v = Number(e.target.value); if (v !== r[k]) garder({ ...r, [k]: v }); }} /><span className="gris" style={{ width: 48 }}>{unite}</span></>;
+  const nombre = (k: "ageTemporaires" | "ageTelechargements" | "tailleDoublons", unite: string) => <><input key={r[k]} type="number" aria-label={k} style={{ width: 96 }} defaultValue={r[k]} onBlur={(e) => { const v = Number(e.target.value); if (v !== r[k]) { garder({ ...r, [k]: v }); e.target.value = String(r[k]); } }} /><span className="gris" style={{ width: 48 }}>{unite}</span></>;
   const f = ia.fournisseurs.find((x) => x.id === r.ia.fournisseur) ?? ia.fournisseurs[0]!, avecCle = ia.cles[f.id], pose = (x: Partial<R["ia"]>) => garder({ ...r, ia: { ...r.ia, ...x } });
   return (
     <div style={{ maxWidth: 900, margin: 0 }}>
