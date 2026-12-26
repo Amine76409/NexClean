@@ -4,7 +4,6 @@
   "version": "1.0.0",
   "description": "Nettoyage, organisation et maintenance d'un PC Windows",
   "author": "Amine Kouaidi",
-  "license": "MIT",
   "private": true,
   "type": "module",
   "main": "dist/principal.cjs",
