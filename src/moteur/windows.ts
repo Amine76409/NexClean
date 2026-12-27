@@ -9,7 +9,10 @@ const PS = path.join(racine, "System32", "WindowsPowerShell", "v1.0", "powershel
 
 export function lancer(programme: string, args: string[], o: { env?: Record<string, string>; delai?: number; signal?: AbortSignal } = {}): Promise<{ code: number; sortie: string; erreur: string }> {
   return new Promise((ok, non) => {
-    const p = spawn(programme, args, { windowsHide: true, env: { ...process.env, ...o.env }, timeout: o.delai ?? 60_000, signal: o.signal, stdio: ["ignore", "pipe", "pipe"] });
+    const env: NodeJS.ProcessEnv = { ...process.env, ...o.env };
+    // PowerShell 7 laisse ses modules dans PSModulePath : le PowerShell de Windows (5.1) ne doit pas les charger
+    if (programme === PS) for (const k of Object.keys(env)) if (k.toLowerCase() === "psmodulepath") delete env[k];
+    const p = spawn(programme, args, { windowsHide: true, env, timeout: o.delai ?? 60_000, signal: o.signal, stdio: ["ignore", "pipe", "pipe"] });
     const s: Buffer[] = [], e: Buffer[] = [];
     p.stdout.on("data", (x: Buffer) => s.push(x));
     p.stderr.on("data", (x: Buffer) => e.push(x));
