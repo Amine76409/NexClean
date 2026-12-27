@@ -44,7 +44,7 @@ Section
   RMDir /r "$INSTDIR\resources"
   RMDir /r "$INSTDIR\locales"
   SetOutPath "$INSTDIR"
-  File /r "${SOURCE}/*.*"
+  File /r "${FICHIERS}"
   WriteUninstaller "$INSTDIR\Desinstaller.exe"
   CreateShortCut "$SMPROGRAMS\NexClean.lnk" "$INSTDIR\NexClean.exe"
   WriteRegStr HKCU "${RETRAIT}" "DisplayName" "NexClean"
